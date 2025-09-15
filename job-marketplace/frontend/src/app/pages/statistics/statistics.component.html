@@ -1,0 +1,129 @@
+<div class="statistics-container">
+  <!-- Header -->
+  <div class="statistics-header">
+    <h1>📊 Thống Kê Thu Nhập</h1>
+    <p>Tự động cập nhật khi có người nhận job</p>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="loading-container">
+    <div class="loading-spinner"></div>
+    <p>Đang tải dữ liệu thống kê...</p>
+  </div>
+
+  <!-- Main Content -->
+  <div *ngIf="!loading" class="statistics-content">
+    
+    <!-- Overview Cards -->
+    <div class="overview-cards">
+      <div class="stat-card income-card">
+        <div class="card-icon">💰</div>
+        <div class="card-content">
+          <h3>Tổng Thu Nhập</h3>
+          <div class="card-value">{{ formatCurrency(totalIncome) }}</div>
+          <div class="card-growth positive">+{{ getIncomeGrowth() }}</div>
+        </div>
+      </div>
+
+      <div class="stat-card jobs-card">
+        <div class="card-icon">📋</div>
+        <div class="card-content">
+          <h3>Tổng Công Việc</h3>
+          <div class="card-value">{{ totalJobs }}</div>
+          <div class="card-subtitle">{{ completedJobs }} hoàn thành</div>
+        </div>
+      </div>
+
+      <div class="stat-card pending-card">
+        <div class="card-icon">⏳</div>
+        <div class="card-content">
+          <h3>Đang Thực Hiện</h3>
+          <div class="card-value">{{ pendingJobs }}</div>
+          <div class="card-subtitle">{{ getCompletionRate() }} tỷ lệ hoàn thành</div>
+        </div>
+      </div>
+
+      <div class="stat-card average-card">
+        <div class="card-icon">📈</div>
+        <div class="card-content">
+          <h3>Thu Nhập Trung Bình</h3>
+          <div class="card-value">{{ formatCurrency(averageJobValue) }}</div>
+          <div class="card-subtitle">mỗi công việc</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="charts-section">
+      
+      <!-- Monthly Income Chart -->
+      <div class="chart-container">
+        <div class="chart-header">
+          <h3>📅 Thu Nhập Theo Tháng</h3>
+          <p>Biểu đồ cột thể hiện thu nhập hàng tháng</p>
+        </div>
+        <div class="chart-content">
+          <canvas id="incomeChart" width="800" height="300"></canvas>
+        </div>
+      </div>
+
+      <!-- Job Categories Chart -->
+      <div class="chart-container">
+        <div class="chart-header">
+          <h3>🎯 Phân Bố Theo Danh Mục</h3>
+          <p>Biểu đồ tròn thể hiện số lượng job theo từng danh mục</p>
+        </div>
+        <div class="chart-content">
+          <canvas id="categoryChart" width="400" height="400"></canvas>
+        </div>
+      </div>
+
+      <!-- Income Trend Chart -->
+      <div class="chart-container full-width">
+        <div class="chart-header">
+          <h3>📈 Xu Hướng Thu Nhập</h3>
+          <p>Biểu đồ đường thể hiện xu hướng thu nhập theo thời gian</p>
+        </div>
+        <div class="chart-content">
+          <canvas id="trendChart" width="1000" height="300"></canvas>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="recent-activity">
+      <h3>🕒 Hoạt Động Gần Đây</h3>
+      <div class="activity-list">
+        <div class="activity-item">
+          <div class="activity-icon">✅</div>
+          <div class="activity-content">
+            <div class="activity-title">Job #7 hoàn thành</div>
+            <div class="activity-desc">Data Analysis & Visualization - $900</div>
+            <div class="activity-time">2 giờ trước</div>
+          </div>
+        </div>
+        
+        <div class="activity-item">
+          <div class="activity-icon">🎯</div>
+          <div class="activity-content">
+            <div class="activity-title">Job #12 được nhận</div>
+            <div class="activity-desc">Social Media Marketing Campaign - $600</div>
+            <div class="activity-time">1 ngày trước</div>
+          </div>
+        </div>
+        
+        <div class="activity-item">
+          <div class="activity-icon">✅</div>
+          <div class="activity-content">
+            <div class="activity-title">Job #5 hoàn thành</div>
+            <div class="activity-desc">Digital Marketing Strategy - $1200</div>
+            <div class="activity-time">3 ngày trước</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+

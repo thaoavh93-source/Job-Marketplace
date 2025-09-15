@@ -1,0 +1,101 @@
+<div class="completed-jobs-container">
+  <div class="header">
+    <h1>Công việc đã hoàn thành</h1>
+    <p class="subtitle">Danh sách các công việc đã hoàn thành và đã thanh toán</p>
+  </div>
+
+  <div class="content">
+    <!-- Loading state -->
+    <div *ngIf="loading" class="loading">
+      <div class="spinner"></div>
+      <p>Đang tải dữ liệu...</p>
+    </div>
+
+    <!-- Error state -->
+    <div *ngIf="error && !loading" class="error">
+      <div class="error-icon">⚠️</div>
+      <p>{{ error }}</p>
+      <button class="retry-btn" (click)="loadCompletedJobs()">Thử lại</button>
+    </div>
+
+    <!-- Empty state -->
+    <div *ngIf="!loading && !error && completedJobs.length === 0" class="empty-state">
+      <div class="empty-icon">📋</div>
+      <h3>Chưa có công việc nào</h3>
+      <p>Bạn chưa có công việc nào đã hoàn thành và thanh toán.</p>
+    </div>
+
+    <!-- Jobs list -->
+    <div *ngIf="!loading && !error && completedJobs.length > 0" class="jobs-list">
+      <div class="jobs-count">
+        <span class="count">{{ completedJobs.length }}</span>
+        <span class="label">công việc đã hoàn thành</span>
+      </div>
+
+      <div class="jobs-grid">
+        <div *ngFor="let job of completedJobs" class="job-card">
+          <div class="job-header">
+            <h3 class="job-title">{{ job.title }}</h3>
+            <span class="job-status" [ngClass]="getStatusClass(job.status)">
+              {{ getStatusText(job.status) }}
+            </span>
+          </div>
+
+          <div class="job-content">
+            <p class="job-description">{{ job.description }}</p>
+            
+            <div class="job-details">
+              <div class="detail-item">
+                <span class="label">Danh mục:</span>
+                <span class="value">{{ job.category }}</span>
+              </div>
+              
+              <div class="detail-item">
+                <span class="label">Địa điểm:</span>
+                <span class="value">{{ job.location }}</span>
+              </div>
+              
+              <div class="detail-item">
+                <span class="label">Số tiền:</span>
+                <span class="value amount">{{ formatCurrency(job.amount) }}</span>
+              </div>
+            </div>
+
+            <div class="job-participants">
+              <div class="participant" *ngIf="job.Creator">
+                <span class="label">Người tạo:</span>
+                <span class="value">{{ job.Creator.name }}</span>
+              </div>
+              
+              <div class="participant" *ngIf="job.Doer">
+                <span class="label">Người thực hiện:</span>
+                <span class="value">{{ job.Doer.name }}</span>
+              </div>
+            </div>
+
+            <div class="job-meta">
+              <div class="meta-item">
+                <span class="label">Ngày tạo:</span>
+                <span class="value">{{ formatDate(job.created_at) }}</span>
+              </div>
+              
+              <div class="meta-item" *ngIf="job.updated_at">
+                <span class="label">Cập nhật cuối:</span>
+                <span class="value">{{ formatDate(job.updated_at) }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="job-actions">
+            <button class="btn btn-primary" [routerLink]="['/job', job.ID]">
+              Xem chi tiết
+            </button>
+            <button class="btn btn-rating" [routerLink]="['/ratings']" (click)="goToRatings(job)">
+              ⭐ Đánh giá
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

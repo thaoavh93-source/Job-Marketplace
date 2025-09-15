@@ -1,0 +1,205 @@
+<div class="report-container">
+  <!-- Admin Check -->
+  <div *ngIf="!currentUser || currentUser.role !== 'admin'" class="access-denied">
+    <div class="access-denied-content">
+      <h1>🚫 Truy cập bị từ chối</h1>
+      <p>Chỉ admin mới có thể truy cập trang báo cáo này.</p>
+      <button class="btn-back" (click)="goBack()">← Quay lại Dashboard</button>
+    </div>
+  </div>
+
+  <!-- Report Content (Admin Only) -->
+  <div *ngIf="currentUser && currentUser.role === 'admin'">
+    <div class="header">
+      <h1>📊 Quản lý Báo cáo (Admin)</h1>
+      <div class="header-actions">
+        <button class="btn-create" (click)="toggleCreateForm()">
+          ➕ Tạo báo cáo mới
+        </button>
+        <button class="btn-export" (click)="exportExcel()" [disabled]="reports.length === 0">
+          📊 Xuất Excel
+        </button>
+        <button class="btn-export-completed" (click)="exportCompletedJobs()" [disabled]="!completedJobsStats || completedJobsStats.completed_jobs.length === 0">
+          💼 Xuất Công việc đã hoàn thành
+        </button>
+      </div>
+    </div>
+
+  <!-- Create Report Form -->
+  <div class="create-form" *ngIf="showCreateForm">
+    <h2>Tạo báo cáo mới</h2>
+    <form (ngSubmit)="createReport()">
+      <div class="form-group">
+        <label for="reason">Lý do báo cáo:</label>
+        <select id="reason" [(ngModel)]="newReport.Reason" name="reason" required>
+          <option value="">Chọn lý do báo cáo</option>
+          <option value="inappropriate_behavior">Hành vi không phù hợp</option>
+          <option value="spam">Spam</option>
+          <option value="fake_job">Công việc giả mạo</option>
+          <option value="payment_issue">Vấn đề thanh toán</option>
+          <option value="other">Khác</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="reportedUser">Người bị báo cáo:</label>
+        <select id="reportedUser" [(ngModel)]="newReport.ReportedUserID" name="reportedUser" required>
+          <option value="">Chọn người dùng</option>
+          <option *ngFor="let user of availableUsers" [value]="user.ID">
+            {{ user.name }} ({{ user.email }})
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="job">Công việc liên quan (tùy chọn):</label>
+        <select id="job" [(ngModel)]="newReport.JobID" name="job">
+          <option value="">Chọn công việc</option>
+          <option *ngFor="let job of availableJobs" [value]="job.ID">
+            {{ job.title }} - {{ job.status }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Mô tả chi tiết:</label>
+        <textarea 
+          id="description" 
+          [(ngModel)]="newReport.Description" 
+          name="description" 
+          rows="4" 
+          placeholder="Mô tả chi tiết về vấn đề cần báo cáo..."
+          required>
+        </textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-submit">Gửi báo cáo</button>
+        <button type="button" class="btn-cancel" (click)="resetForm()">Hủy</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Statistics -->
+  <div class="stats-section" *ngIf="completedJobsStats">
+    <h2>📈 Thống kê Công việc đã hoàn thành</h2>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-number">{{ completedJobsStats.jobs_count || 0 }}</div>
+        <div class="stat-label">Tổng số công việc</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">{{ (completedJobsStats.total_revenue || 0) | currency:'VND':'symbol':'1.0-0' }}</div>
+        <div class="stat-label">Tổng doanh thu</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">{{ (completedJobsStats.average_amount || 0) | currency:'VND':'symbol':'1.0-0' }}</div>
+        <div class="stat-label">Trung bình mỗi công việc</div>
+      </div>
+    </div>
+    
+    <!-- Chi tiết thống kê -->
+    <div class="detailed-stats" *ngIf="completedJobsStats.category_stats || completedJobsStats.location_stats || completedJobsStats.priority_stats">
+      <h3>📊 Thống kê chi tiết</h3>
+      <div class="stats-details">
+        <div class="stat-detail" *ngIf="completedJobsStats.category_stats">
+          <h4>📂 Theo danh mục</h4>
+          <div class="stat-items">
+            <div class="stat-item" *ngFor="let category of getObjectKeys(completedJobsStats.category_stats)">
+              <span class="stat-key">{{ category }}</span>
+              <span class="stat-value">{{ completedJobsStats.category_stats[category] }}</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="stat-detail" *ngIf="completedJobsStats.location_stats">
+          <h4>📍 Theo địa điểm</h4>
+          <div class="stat-items">
+            <div class="stat-item" *ngFor="let location of getObjectKeys(completedJobsStats.location_stats)">
+              <span class="stat-key">{{ location }}</span>
+              <span class="stat-value">{{ completedJobsStats.location_stats[location] }}</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="stat-detail" *ngIf="completedJobsStats.priority_stats">
+          <h4>⚡ Theo mức độ ưu tiên</h4>
+          <div class="stat-items">
+            <div class="stat-item" *ngFor="let priority of getObjectKeys(completedJobsStats.priority_stats)">
+              <span class="stat-key">{{ priority }}</span>
+              <span class="stat-value">{{ completedJobsStats.priority_stats[priority] }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reports List -->
+  <div class="reports-list">
+    <h2>Danh sách báo cáo</h2>
+    
+    <div class="reports-grid" *ngIf="reports.length > 0; else noReports">
+      <div class="report-card" *ngFor="let report of reports">
+        <div class="report-header">
+          <div class="report-id">#{{ report.ID }}</div>
+          <div class="report-status" [ngClass]="getStatusClass(report.Status)">
+            {{ getStatusText(report.Status) }}
+          </div>
+        </div>
+
+        <div class="report-content">
+          <div class="report-info">
+            <div class="info-item">
+              <span class="label">Lý do:</span>
+              <span class="value">{{ getReasonText(report.Reason) }}</span>
+            </div>
+            
+            <div class="info-item">
+              <span class="label">Người báo cáo:</span>
+              <span class="value">{{ report.Reporter?.name || 'N/A' }}</span>
+            </div>
+            
+            <div class="info-item">
+              <span class="label">Người bị báo cáo:</span>
+              <span class="value">{{ report.ReportedUser?.name || 'N/A' }}</span>
+            </div>
+            
+            <div class="info-item" *ngIf="report.Job">
+              <span class="label">Công việc:</span>
+              <span class="value">{{ report.Job.title }}</span>
+            </div>
+          </div>
+
+          <div class="report-description">
+            <span class="label">Mô tả:</span>
+            <p class="value">{{ report.Description }}</p>
+          </div>
+
+          <div class="report-meta">
+            <div class="meta-item">
+              <span class="label">Ngày tạo:</span>
+              <span class="value">{{ formatDate(report.CreatedAt) }}</span>
+            </div>
+            <div class="meta-item" *ngIf="report.UpdatedAt">
+              <span class="label">Cập nhật cuối:</span>
+              <span class="value">{{ formatDate(report.UpdatedAt) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <ng-template #noReports>
+      <div class="no-reports">
+        <div class="no-reports-icon">📝</div>
+        <h3>Chưa có báo cáo nào</h3>
+        <p>Bạn chưa tạo báo cáo nào. Hãy tạo báo cáo đầu tiên!</p>
+        <button class="btn-create" (click)="toggleCreateForm()">
+          ➕ Tạo báo cáo đầu tiên
+        </button>
+      </div>
+    </ng-template>
+  </div>
+  </div> <!-- End Admin Content -->
+</div>

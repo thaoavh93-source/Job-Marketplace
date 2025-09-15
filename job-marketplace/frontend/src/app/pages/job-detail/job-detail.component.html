@@ -1,0 +1,237 @@
+<div class="job-detail-container">
+  <div class="header-section">
+    <button (click)="goBackToHome()" class="btn-back">← Quay lại</button>
+    <h1>Chi tiết công việc</h1>
+  </div>
+  
+  <div *ngIf="loading" class="loading">
+    <p>Đang tải thông tin công việc...</p>
+  </div>
+
+  <div *ngIf="error" class="error">
+    <p>{{ error }}</p>
+  </div>
+
+  <div *ngIf="job && !loading" class="job-content">
+    <!-- Job Header -->
+    <div class="job-header">
+      <div class="job-title-section">
+        <h2>{{ job.title }}</h2>
+        <div class="job-meta">
+          <span class="amount">${{ job.amount | number }}</span>
+          <span class="category">{{ getCategoryIcon(job.category) }} {{ getVietnameseCategory(job.category) }}</span>
+          <span class="status" [ngClass]="getStatusClass(job.status)">{{ getVietnameseStatus(job.status) }}</span>
+        </div>
+      </div>
+      
+      <div class="job-actions">
+        <!-- Error message for job acceptance -->
+        <div *ngIf="acceptError" class="accept-error">
+          {{ acceptError }}
+        </div>
+        
+        <!-- Error message for confirmation -->
+        <div *ngIf="confirmationError" class="confirmation-error">
+          {{ confirmationError }}
+        </div>
+        
+        <!-- Job acceptance button - show for all jobs -->
+        <button 
+          class="btn-primary" 
+          (click)="acceptJob()"
+          [disabled]="acceptingJob || !currentUser || jobAccepted || job.status !== 'open'">
+          <span *ngIf="acceptingJob">Đang nhận việc...</span>
+          <span *ngIf="!acceptingJob && jobAccepted">Đã nhận việc</span>
+          <span *ngIf="!acceptingJob && !jobAccepted && job.status !== 'open'">Không khả dụng</span>
+          <span *ngIf="!acceptingJob && !jobAccepted && job.status === 'open'">Nhận việc</span>
+        </button>
+        
+        <!-- Job confirmation button - show when job is accepted and in progress -->
+        <button 
+          *ngIf="shouldShowConfirmationButton()"
+          class="btn-confirmation" 
+          (click)="requestJobConfirmation()"
+          [disabled]="requestingConfirmation || confirmationRequested || !canRequestConfirmation()">
+          <span *ngIf="requestingConfirmation">Đang yêu cầu...</span>
+          <span *ngIf="!requestingConfirmation && confirmationRequested">Đã yêu cầu xác nhận</span>
+          <span *ngIf="!requestingConfirmation && !confirmationRequested">Chờ xác nhận</span>
+        </button>
+        
+        <!-- Debug buttons for testing - only show in development -->
+        <button 
+          *ngIf="currentUser"
+          class="btn-debug" 
+          (click)="refreshJobStatus()"
+          title="Kiểm tra trạng thái hiện tại">
+          🔍 Status
+        </button>
+        
+        <button 
+          *ngIf="currentUser && (jobAccepted || job.status !== 'open')"
+          class="btn-reset" 
+          (click)="clearJobAcceptance()"
+          title="Reset trạng thái để test">
+          🔄 Reset
+        </button>
+        
+        <!-- Back to Dashboard button - show after accepting job -->
+        <button 
+          *ngIf="jobAccepted && job.status === 'in_progress'"
+          class="btn-dashboard" 
+          (click)="goBackToHome()"
+          title="Quay về dashboard">
+          🏠 Dashboard
+        </button>
+        
+        <!-- Rating button - show for completed jobs -->
+        <button 
+          *ngIf="job.status === 'completed' && currentUser"
+          class="btn-rating" 
+          (click)="goToRatings()"
+          title="Đánh giá công việc">
+          ⭐ Đánh giá
+        </button>
+        
+        <button class="btn-secondary" (click)="contactEmployer()">Liên hệ</button>
+      </div>
+    </div>
+
+    <!-- Job Overview -->
+    <div class="job-overview">
+      <div class="overview-grid">
+        <div class="overview-item">
+          <span class="label">📍 Địa điểm</span>
+          <span class="value">{{ job.location || 'Remote' }}</span>
+        </div>
+        <div class="overview-item">
+          <span class="label">⏰ Deadline</span>
+          <span class="value">{{ job.deadline | date:'dd/MM/yyyy' }}</span>
+        </div>
+        <div class="overview-item">
+          <span class="label">📅 Ngày tạo</span>
+          <span class="value">{{ job.created_date | date:'dd/MM/yyyy' }}</span>
+        </div>
+        <div class="overview-item">
+          <span class="label">⏱️ Thời gian dự án</span>
+          <span class="value">{{ job.project_duration || getEstimatedTime() }}</span>
+        </div>
+        <div class="overview-item">
+          <span class="label">📊 Độ phức tạp</span>
+          <span class="value">{{ job.complexity || getDifficultyLevel() }}</span>
+        </div>
+        <div class="overview-item">
+          <span class="label">👥 Số ứng viên</span>
+          <span class="value">{{ job.applications_count || 0 }} người</span>
+        </div>
+        <div class="overview-item">
+          <span class="label">⭐ Đánh giá</span>
+          <span class="value">{{ job.client_rating || 'Chưa có' }}</span>
+        </div>
+        <div class="overview-item">
+          <span class="label">💰 Loại ngân sách</span>
+          <span class="value">{{ job.budget_type || 'Fixed Price' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Job Images -->
+    <div *ngIf="job.images && job.images.length > 0" class="job-images-section">
+      <h3>🖼️ Hình ảnh minh họa</h3>
+      <div class="images-gallery">
+        <div *ngFor="let image of job.images; let i = index" class="image-item" (click)="openImageModal(i)">
+          <img [src]="image" [alt]="'Image ' + (i + 1) + ' of ' + job.title" loading="lazy">
+        </div>
+      </div>
+    </div>
+
+    <!-- Job Description -->
+    <div class="job-description">
+      <h3>📋 Mô tả công việc</h3>
+      <p>{{ job.description }}</p>
+    </div>
+
+    <!-- Requirements -->
+    <div *ngIf="job.requirements && job.requirements.length > 0" class="job-requirements">
+      <h3>📝 Yêu cầu công việc</h3>
+      <ul>
+        <li *ngFor="let req of job.requirements">{{ req }}</li>
+      </ul>
+    </div>
+
+    <!-- Skills Required -->
+    <div *ngIf="job.skills_required && job.skills_required.length > 0" class="job-skills">
+      <h3>🛠️ Kỹ năng cần thiết</h3>
+      <div class="skills-tags">
+        <span *ngFor="let skill of job.skills_required" class="skill-tag">{{ skill }}</span>
+      </div>
+    </div>
+
+    <!-- Deliverables -->
+    <div *ngIf="job.deliverables && job.deliverables.length > 0" class="job-deliverables">
+      <h3>📦 Sản phẩm giao</h3>
+      <ul>
+        <li *ngFor="let del of job.deliverables">{{ del }}</li>
+      </ul>
+    </div>
+
+    <!-- Project Highlights -->
+    <div *ngIf="job.project_highlights && job.project_highlights.length > 0" class="job-highlights">
+      <h3>✨ Điểm nổi bật của dự án</h3>
+      <ul>
+        <li *ngFor="let highlight of job.project_highlights">{{ highlight }}</li>
+      </ul>
+    </div>
+
+    <!-- Additional Information -->
+    <div *ngIf="job.additional_info" class="job-additional-info">
+      <h3>ℹ️ Thông tin bổ sung</h3>
+      <div class="additional-grid">
+        <div class="additional-item" *ngIf="job.additional_info.payment_schedule">
+          <span class="label">💳 Lịch thanh toán</span>
+          <span class="value">{{ job.additional_info.payment_schedule }}</span>
+        </div>
+        <div class="additional-item" *ngIf="job.additional_info.revision_rounds">
+          <span class="label">🔄 Số lần chỉnh sửa</span>
+          <span class="value">{{ job.additional_info.revision_rounds }}</span>
+        </div>
+        <div class="additional-item" *ngIf="job.additional_info.communication_method">
+          <span class="label">💬 Phương thức liên lạc</span>
+          <span class="value">{{ job.additional_info.communication_method }}</span>
+        </div>
+        <div class="additional-item" *ngIf="job.additional_info.time_zone">
+          <span class="label">🌍 Múi giờ</span>
+          <span class="value">{{ job.additional_info.time_zone }}</span>
+        </div>
+        <div class="additional-item" *ngIf="job.additional_info.preferred_experience">
+          <span class="label">🎯 Kinh nghiệm ưu tiên</span>
+          <span class="value">{{ job.additional_info.preferred_experience }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Client Information -->
+    <div class="client-info">
+      <h3>👤 Thông tin khách hàng</h3>
+      <div class="client-details">
+        <p><strong>Tên:</strong> {{ job.creator_name || 'Chưa cập nhật' }}</p>
+        <p><strong>Đánh giá:</strong> {{ job.client_rating || 'Chưa có' }} ⭐</p>
+        <p><strong>Dự án đã tạo:</strong> {{ job.applications_count || 0 }} dự án</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Modal -->
+  <div *ngIf="showImageModal" class="image-modal" (click)="closeImageModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <button class="btn-close" (click)="closeImageModal()">✕</button>
+      <div class="modal-image-container">
+        <button class="nav-btn prev" (click)="previousImage()" [disabled]="currentImageIndex === 0">❮</button>
+        <img [src]="job.images![currentImageIndex]" [alt]="'Image ' + (currentImageIndex + 1)">
+        <button class="nav-btn next" (click)="nextImage()" [disabled]="currentImageIndex === job.images!.length - 1">❯</button>
+      </div>
+      <div class="image-counter">
+        {{ currentImageIndex + 1 }} / {{ job.images?.length }}
+      </div>
+    </div>
+  </div>
+</div>

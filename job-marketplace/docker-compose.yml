@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: job_marketplace_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: job_marketplace
+      MYSQL_USER: jobuser
+      MYSQL_PASSWORD: jobpassword
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - job_network
+
+  app:
+    build: .
+    container_name: job_marketplace_app
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    environment:
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_USER=jobuser
+      - DB_PASSWORD=jobpassword
+      - DB_NAME=job_marketplace
+    depends_on:
+      - mysql
+    networks:
+      - job_network
+
+volumes:
+  mysql_data:
+
+networks:
+  job_network:
+    driver: bridge

@@ -1,0 +1,1238 @@
+basePath: /api
+definitions:
+  model.Job:
+    properties:
+      amount:
+        type: integer
+      category:
+        type: string
+      creator:
+        $ref: '#/definitions/model.User'
+      creator_id:
+        type: integer
+      deadline:
+        type: string
+      description:
+        type: string
+      doer:
+        $ref: '#/definitions/model.User'
+      doer_id:
+        type: integer
+      id:
+        type: integer
+      images:
+        items:
+          type: string
+        type: array
+      location:
+        type: string
+      price:
+        description: Alias for Amount as float
+        type: number
+      priority:
+        type: string
+      requirements:
+        items:
+          type: string
+        type: array
+      skills_required:
+        items:
+          type: string
+        type: array
+      status:
+        type: string
+      title:
+        type: string
+    type: object
+  model.Rating:
+    properties:
+      comment:
+        type: string
+      id:
+        type: integer
+      job:
+        $ref: '#/definitions/model.Job'
+      job_id:
+        type: integer
+      rater:
+        $ref: '#/definitions/model.User'
+      rater_id:
+        type: integer
+      score:
+        type: integer
+      target:
+        $ref: '#/definitions/model.User'
+      target_id:
+        type: integer
+    type: object
+  model.Report:
+    properties:
+      content:
+        type: string
+      id:
+        type: integer
+      job:
+        $ref: '#/definitions/model.Job'
+      job_id:
+        type: integer
+      reporter:
+        $ref: '#/definitions/model.User'
+      reporter_id:
+        type: integer
+    type: object
+  model.Transaction:
+    properties:
+      amount:
+        type: integer
+      created_at:
+        type: string
+      from:
+        $ref: '#/definitions/model.User'
+      from_user:
+        type: integer
+      id:
+        type: integer
+      job:
+        $ref: '#/definitions/model.Job'
+      job_id:
+        type: integer
+      status:
+        type: string
+      to:
+        $ref: '#/definitions/model.User'
+      to_user:
+        type: integer
+    type: object
+  model.User:
+    properties:
+      created_at:
+        type: string
+      email:
+        type: string
+      firebase_uid:
+        type: string
+      full_name:
+        description: Alias for Name
+        type: string
+      id:
+        type: integer
+      is_active:
+        type: boolean
+      name:
+        type: string
+      phone:
+        type: string
+      role:
+        type: string
+      updated_at:
+        type: string
+      wallet:
+        $ref: '#/definitions/model.Wallet'
+    type: object
+  model.Wallet:
+    properties:
+      balance:
+        type: integer
+      user:
+        $ref: '#/definitions/model.User'
+      userID:
+        type: integer
+    type: object
+  usecase.EmailLoginRequest:
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  usecase.EmailRegisterRequest:
+    properties:
+      email:
+        type: string
+      name:
+        type: string
+      password:
+        type: string
+      phone:
+        type: string
+      role:
+        type: string
+    required:
+    - email
+    - name
+    - password
+    type: object
+  usecase.ForgotPasswordRequest:
+    properties:
+      email:
+        type: string
+    required:
+    - email
+    type: object
+  usecase.GoogleAuthRequest:
+    properties:
+      email:
+        type: string
+      google_id:
+        type: string
+      name:
+        type: string
+    required:
+    - email
+    - google_id
+    - name
+    type: object
+  usecase.LoginRequest:
+    properties:
+      email:
+        type: string
+    required:
+    - email
+    type: object
+  usecase.RegisterRequest:
+    properties:
+      email:
+        type: string
+      firebase_uid:
+        type: string
+      name:
+        type: string
+    required:
+    - email
+    - firebase_uid
+    - name
+    type: object
+  usecase.ResetPasswordRequest:
+    properties:
+      new_password:
+        type: string
+      token:
+        type: string
+    required:
+    - new_password
+    - token
+    type: object
+  usecase.UpdateProfileRequest:
+    properties:
+      email:
+        type: string
+      name:
+        type: string
+    type: object
+host: localhost:3000
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: API cho ứng dụng Job Marketplace - nền tảng kết nối người tìm việc
+    và người thuê
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Job Marketplace API
+  version: "1.0"
+paths:
+  /admin/jobs:
+    post:
+      consumes:
+      - application/json
+      description: Admin tạo công việc mới trong hệ thống
+      parameters:
+      - description: Thông tin công việc
+        in: body
+        name: job
+        required: true
+        schema:
+          additionalProperties: true
+          type: object
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Tạo thành công
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Dữ liệu không hợp lệ
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Chưa đăng nhập
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Không có quyền admin
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Lỗi server
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Tạo công việc mới (Admin)
+      tags:
+      - admin
+  /admin/jobs/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Admin xóa công việc khỏi hệ thống
+      parameters:
+      - description: Job ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Xóa thành công
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Chưa đăng nhập
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Không có quyền admin
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Không tìm thấy công việc
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Lỗi server
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Xóa công việc (Admin)
+      tags:
+      - admin
+    get:
+      consumes:
+      - application/json
+      description: Admin lấy thông tin chi tiết của một công việc
+      parameters:
+      - description: Job ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Thông tin công việc
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: ID không hợp lệ
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Chưa đăng nhập
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Không có quyền admin
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Không tìm thấy công việc
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Lỗi server
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Lấy thông tin chi tiết công việc (Admin)
+      tags:
+      - admin
+    put:
+      consumes:
+      - application/json
+      description: Admin cập nhật thông tin công việc
+      parameters:
+      - description: Job ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Thông tin công việc cần cập nhật
+        in: body
+        name: job
+        required: true
+        schema:
+          $ref: '#/definitions/model.Job'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Cập nhật thành công
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Dữ liệu không hợp lệ
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Chưa đăng nhập
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Không có quyền admin
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Không tìm thấy công việc
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Lỗi server
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Cập nhật công việc (Admin)
+      tags:
+      - admin
+  /admin/jobs/all:
+    get:
+      consumes:
+      - application/json
+      description: Admin lấy danh sách tất cả công việc trong hệ thống
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Danh sách tất cả công việc
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Chưa đăng nhập
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Không có quyền admin
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Lỗi server
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Lấy tất cả công việc (Admin)
+      tags:
+      - admin
+  /admin/stats:
+    get:
+      consumes:
+      - application/json
+      description: Lấy thống kê về người dùng, công việc, doanh thu
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Thống kê thành công
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Chưa đăng nhập
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Không có quyền admin
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Lỗi server
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Lấy thống kê tổng quan (Admin)
+      tags:
+      - admin
+  /admin/users:
+    get:
+      consumes:
+      - application/json
+      description: Lấy danh sách tất cả người dùng trong hệ thống. Chỉ dành cho admin.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Danh sách tất cả người dùng
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Chưa đăng nhập
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Lỗi server
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Lấy danh sách tất cả người dùng (Admin)
+      tags:
+      - Admin
+  /admin/users/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Admin xóa người dùng khỏi hệ thống
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Xóa thành công
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Chưa đăng nhập
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Không có quyền admin
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Không tìm thấy người dùng
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Lỗi server
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Xóa người dùng (Admin)
+      tags:
+      - admin
+  /admin/users/{id}/toggle-status:
+    patch:
+      consumes:
+      - application/json
+      description: Admin bật/tắt trạng thái hoạt động của người dùng
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Cập nhật thành công
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Chưa đăng nhập
+          schema:
+            additionalProperties: true
+            type: object
+        "403":
+          description: Không có quyền admin
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Không tìm thấy người dùng
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Lỗi server
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Quản lý trạng thái người dùng (Admin)
+      tags:
+      - admin
+  /auth/email-login:
+    post:
+      consumes:
+      - application/json
+      description: Đăng nhập bằng email và password, trả về thông tin user và token
+      parameters:
+      - description: Thông tin đăng nhập
+        in: body
+        name: login
+        required: true
+        schema:
+          $ref: '#/definitions/usecase.EmailLoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Đăng nhập thành công
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Dữ liệu đầu vào không hợp lệ
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Email hoặc password không đúng
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Đăng nhập bằng email và password
+      tags:
+      - Authentication
+  /auth/email-register:
+    post:
+      consumes:
+      - application/json
+      description: Đăng ký tài khoản mới với email và mật khẩu
+      parameters:
+      - description: Thông tin đăng ký
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/usecase.EmailRegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Đăng ký thành công
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Dữ liệu đầu vào không hợp lệ
+          schema:
+            additionalProperties: true
+            type: object
+        "409":
+          description: Email đã tồn tại
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Lỗi server
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Đăng ký bằng email/password
+      tags:
+      - Authentication
+  /auth/forgot-password:
+    post:
+      consumes:
+      - application/json
+      description: Gửi yêu cầu đặt lại mật khẩu tới admin
+      parameters:
+      - description: Email của user
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/usecase.ForgotPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Quên mật khẩu
+      tags:
+      - Authentication
+  /auth/google:
+    post:
+      consumes:
+      - application/json
+      description: Xử lý đăng nhập hoặc đăng ký người dùng thông qua Google OAuth
+      parameters:
+      - description: Thông tin Google user
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/usecase.GoogleAuthRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Đăng nhập/đăng ký với Google
+      tags:
+      - Authentication
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Đăng nhập người dùng bằng email. API này không cần Authorization
+        header.
+      parameters:
+      - description: Thông tin đăng nhập
+        in: body
+        name: login
+        required: true
+        schema:
+          $ref: '#/definitions/usecase.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Login thành công
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Dữ liệu đầu vào không hợp lệ
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Không tìm thấy user
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Đăng nhập với email
+      tags:
+      - Authentication
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Tạo tài khoản mới với thông tin cá nhân và Firebase UID. Tự động
+        tạo ví điện tử với số dư ban đầu là 0. API này không cần Authorization header.
+      parameters:
+      - description: Thông tin đăng ký
+        in: body
+        name: register
+        required: true
+        schema:
+          $ref: '#/definitions/usecase.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Đăng ký thành công
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Dữ liệu đầu vào không hợp lệ
+          schema:
+            additionalProperties: true
+            type: object
+        "409":
+          description: User đã tồn tại
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Lỗi server
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Đăng ký tài khoản mới
+      tags:
+      - Authentication
+  /auth/reset-password:
+    post:
+      consumes:
+      - application/json
+      description: Admin sử dụng token để đặt lại mật khẩu cho user
+      parameters:
+      - description: Token và mật khẩu mới
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/usecase.ResetPasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Đặt lại mật khẩu
+      tags:
+      - Authentication
+  /dev/add-balance:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Firebase UID và amount
+        in: body
+        name: body
+        required: true
+        schema:
+          additionalProperties: true
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Balance đã được cập nhật
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Thêm tiền vào ví user
+      tags:
+      - Development
+  /dev/create-sample-user:
+    post:
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: User mẫu đã được tạo
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Tạo user mẫu để test
+      tags:
+      - Development
+  /jobs:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Job info
+        in: body
+        name: job
+        required: true
+        schema:
+          $ref: '#/definitions/model.Job'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.Job'
+      summary: Tạo job mới
+      tags:
+      - jobs
+  /jobs/{id}/accept:
+    post:
+      parameters:
+      - description: Job ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Job'
+      summary: Nhận job
+      tags:
+      - jobs
+  /jobs/{id}/complete-by-doer:
+    post:
+      parameters:
+      - description: Job ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Job'
+      summary: Đánh dấu job đã hoàn thành bởi doer
+      tags:
+      - jobs
+  /jobs/{id}/confirm-done:
+    post:
+      parameters:
+      - description: Job ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Job'
+      summary: Xác nhận job đã hoàn thành
+      tags:
+      - jobs
+  /jobs/{id}/status:
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Job ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Trạng thái mới
+        in: body
+        name: status
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Job'
+      summary: Cập nhật trạng thái job
+      tags:
+      - jobs
+  /jobs/available:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.Job'
+            type: array
+      summary: Lấy danh sách job có thể nhận
+      tags:
+      - jobs
+  /jobs/created:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.Job'
+            type: array
+      summary: Lấy danh sách job đã tạo
+      tags:
+      - jobs
+  /jobs/mine:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.Job'
+            type: array
+      summary: Lấy danh sách job của tôi
+      tags:
+      - jobs
+  /jobs/received:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/model.Job'
+            type: array
+      summary: Lấy danh sách job đã nhận theo email
+      tags:
+      - jobs
+  /notifications:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              type: string
+            type: array
+      summary: Lấy thông báo
+      tags:
+      - notifications
+  /ratings:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Rating info
+        in: body
+        name: rating
+        required: true
+        schema:
+          $ref: '#/definitions/model.Rating'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.Rating'
+      summary: Tạo đánh giá
+      tags:
+      - ratings
+  /reports:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Report info
+        in: body
+        name: report
+        required: true
+        schema:
+          $ref: '#/definitions/model.Report'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/model.Report'
+      summary: Tạo báo cáo
+      tags:
+      - reports
+  /user/me:
+    get:
+      consumes:
+      - application/json
+      description: Lấy thông tin chi tiết của user đang đăng nhập, bao gồm thông tin
+        ví điện tử
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Thông tin user
+          schema:
+            $ref: '#/definitions/model.User'
+        "401":
+          description: Chưa đăng nhập
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Không tìm thấy user
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Lấy thông tin user hiện tại
+      tags:
+      - User Management
+  /user/profile:
+    put:
+      consumes:
+      - application/json
+      description: Cập nhật tên và email của user đang đăng nhập
+      parameters:
+      - description: Thông tin profile cần cập nhật
+        in: body
+        name: profile
+        required: true
+        schema:
+          $ref: '#/definitions/usecase.UpdateProfileRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Cập nhật thành công
+          schema:
+            additionalProperties: true
+            type: object
+        "400":
+          description: Dữ liệu không hợp lệ
+          schema:
+            additionalProperties: true
+            type: object
+        "401":
+          description: Chưa đăng nhập
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Không tìm thấy user
+          schema:
+            additionalProperties: true
+            type: object
+        "500":
+          description: Lỗi server
+          schema:
+            additionalProperties: true
+            type: object
+      security:
+      - ApiKeyAuth: []
+      summary: Cập nhật thông tin profile
+      tags:
+      - User Management
+  /wallet/initiate-hold:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Hold info
+        in: body
+        name: hold
+        required: true
+        schema:
+          $ref: '#/definitions/model.Transaction'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Transaction'
+      summary: Khởi tạo giữ tiền trong ví
+      tags:
+      - wallet
+  /wallet/me:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/model.Wallet'
+      summary: Lấy thông tin ví của tôi
+      tags:
+      - wallet
+securityDefinitions:
+  ApiKeyAuth:
+    description: 'Nhập Bearer token (Firebase UID) để xác thực. Ví dụ: Bearer your_firebase_uid'
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

@@ -1,0 +1,54 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist/frontend"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "https://your-railway-app.railway.app/api/$1"
+    },
+    {
+      "src": "/jobs/(.*)",
+      "dest": "https://your-railway-app.railway.app/jobs/$1"
+    },
+    {
+      "src": "/wallet/(.*)",
+      "dest": "https://your-railway-app.railway.app/wallet/$1"
+    },
+    {
+      "src": "/user/(.*)",
+      "dest": "https://your-railway-app.railway.app/user/$1"
+    },
+    {
+      "src": "/admin/(.*)",
+      "dest": "https://your-railway-app.railway.app/admin/$1"
+    },
+    {
+      "src": "/ratings/(.*)",
+      "dest": "https://your-railway-app.railway.app/ratings/$1"
+    },
+    {
+      "src": "/reports/(.*)",
+      "dest": "https://your-railway-app.railway.app/reports/$1"
+    },
+    {
+      "src": "/notifications/(.*)",
+      "dest": "https://your-railway-app.railway.app/notifications/$1"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
+    }
+  ],
+  "env": {
+    "NODE_ENV": "production"
+  }
+}
+

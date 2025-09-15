@@ -1,0 +1,122 @@
+<div class="ratings-container">
+  <!-- Header -->
+  <div class="header">
+    <h1>⭐ Quản lý Đánh giá</h1>
+    <div class="header-actions">
+      <button class="btn-create" (click)="toggleCreateForm()">
+        ➕ Tạo đánh giá mới
+      </button>
+    </div>
+  </div>
+
+  <!-- Create Rating Form -->
+  <div class="create-form" *ngIf="showCreateForm">
+    <h2>Tạo đánh giá mới</h2>
+    <form (ngSubmit)="createRating()">
+      <div class="form-group">
+        <label for="job_id">Chọn công việc:</label>
+        <select 
+          id="job_id" 
+          [(ngModel)]="newRating.job_id" 
+          name="job_id"
+          (change)="onJobSelect(newRating.job_id!)"
+          class="form-control"
+          required>
+          <option value="">-- Chọn công việc --</option>
+          <option *ngFor="let job of availableJobs" [value]="job.id">
+            {{ job.title }} - {{ job.amount | currency:'VND':'symbol':'1.0-0' }}
+          </option>
+        </select>
+      </div>
+
+      <div class="form-group" *ngIf="selectedJob">
+        <label>Thông tin công việc:</label>
+        <div class="job-info">
+          <p><strong>Tiêu đề:</strong> {{ selectedJob.title }}</p>
+          <p><strong>Mô tả:</strong> {{ selectedJob.description }}</p>
+          <p><strong>Số tiền:</strong> {{ selectedJob.amount | currency:'VND':'symbol':'1.0-0' }}</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="rating">Đánh giá:</label>
+        <div class="rating-input">
+          <select 
+            id="rating" 
+            [(ngModel)]="newRating.rating" 
+            name="rating"
+            class="form-control"
+            required>
+            <option value="5">5 sao - Xuất sắc</option>
+            <option value="4">4 sao - Tốt</option>
+            <option value="3">3 sao - Bình thường</option>
+            <option value="2">2 sao - Kém</option>
+            <option value="1">1 sao - Rất kém</option>
+          </select>
+          <div class="stars-preview">
+            <span *ngFor="let star of getStarArray(newRating.rating || 5)" class="star">{{ star }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="comment">Nhận xét (tùy chọn):</label>
+        <textarea 
+          id="comment" 
+          [(ngModel)]="newRating.comment" 
+          name="comment"
+          class="form-control"
+          rows="4"
+          placeholder="Nhập nhận xét của bạn..."></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-submit">Tạo đánh giá</button>
+        <button type="button" class="btn-cancel" (click)="toggleCreateForm()">Hủy</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Ratings List -->
+  <div class="ratings-list" *ngIf="ratings.length > 0; else noRatings">
+    <h2>Danh sách đánh giá</h2>
+    <div class="ratings-grid">
+      <div class="rating-card" *ngFor="let rating of ratings">
+        <div class="rating-header">
+          <div class="rating-info">
+            <h3>{{ rating.job?.title || 'N/A' }}</h3>
+            <p class="job-amount">{{ rating.job?.amount | currency:'VND':'symbol':'1.0-0' }}</p>
+          </div>
+          <div class="rating-stars">
+            <span *ngFor="let star of getStarArray(rating.rating)" class="star">{{ star }}</span>
+            <span class="rating-number">{{ rating.rating }}/5</span>
+          </div>
+        </div>
+
+        <div class="rating-details">
+          <div class="rating-meta">
+            <p><strong>Người đánh giá:</strong> {{ rating.rater?.name || 'N/A' }}</p>
+            <p><strong>Người được đánh giá:</strong> {{ rating.rated?.name || 'N/A' }}</p>
+            <p><strong>Ngày tạo:</strong> {{ formatDate(rating.created_at || '') }}</p>
+          </div>
+
+          <div class="rating-comment" *ngIf="rating.comment">
+            <p><strong>Nhận xét:</strong></p>
+            <p class="comment-text">{{ rating.comment }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noRatings>
+    <div class="no-ratings">
+      <div class="no-ratings-icon">⭐</div>
+      <h3>Chưa có đánh giá nào</h3>
+      <p>Bạn chưa tạo đánh giá nào. Hãy tạo đánh giá đầu tiên!</p>
+      <button class="btn-create" (click)="toggleCreateForm()">
+        ➕ Tạo đánh giá đầu tiên
+      </button>
+    </div>
+  </ng-template>
+</div>
